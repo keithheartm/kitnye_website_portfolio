@@ -1,58 +1,60 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Keith Heart Magallanes — Portfolio
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A personal portfolio featuring the original Verdant forest-green, ivory, sage and burgundy identity, a Playfair Display serif name, the supplied portrait and nine original certificate images.
 
-## About Laravel
+## Quick preview (no PHP or database needed)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Open `public/index.html` in a modern web browser. The site uses plain HTML, CSS and JavaScript. Local images and interactions do not need an internet connection. Google Fonts are optional; if unavailable, local fallback fonts are used.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Edit one source
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- `public/index.html` — all portfolio content and page structure
+- `public/css/portfolio.css` — the single responsive stylesheet
+- `public/js/portfolio.js` — navigation, skill categories and certificate preview
+- `public/images/` — portrait and certificates
 
-## Learning Laravel
+The redundant Blade, resource CSS/JS, and checked-in Cloudflare copies are excluded from this new clean copy. Laravel's root route serves the canonical HTML directly. The frontend has no npm dependencies or Vite build requirement.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Optional Laravel setup (Windows PowerShell)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+PHP 8.3+ with the extensions required by Laravel and Composer are required. Run the following from the extracted project folder:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Open the local address printed by Laravel. The portfolio itself doesn't query a database. The included example configuration uses file-backed sessions and cache. Do not overwrite an existing project's private .env if you are integrating this into a working installation.
 
-## Contributing
+## Cloudflare Pages deployment
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The separate deploy ZIP is ready to upload; its root contains the site's index.html, CSS, JS and images only.
 
-## Code of Conduct
+To reproduce it from this source, install Node.js if needed and run:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```powershell
+npm run check
+npm run build
+```
 
-## Security Vulnerabilities
+The second command creates a `cloudflare-deploy` folder. Upload the contents of that folder to your existing Cloudflare Pages project. Move or delete the old generated export before running the build again. Do not upload the Laravel project root as a static site.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## What changed
 
-## License
+Latest polish: the header wordmark is now keithheartm. Local SVG outline icons replace decorative glyphs, and shared hover/press feedback with reduced-motion support is applied across interactive controls. The compact menu now keeps the full wordmark visible at tablet widths.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Replaced three simultaneously loaded CSS links and two JavaScript imports with one of each.
+- Consolidated the conflicting 4,500-line public stylesheet into a responsive theme.
+- Kept all four skill categories, nine original certificates, personal interests, and experience entries.
+- Restored the missing Projects navigation target, using previously documented project details.
+- Added the confirmed email and GitHub profile; project repository links were supplied in prior project work.
+- Replaced external software badge images with lightweight local text monograms so skills remain legible offline.
+- Added semantic headings, keyboard focus, reduced-motion handling, mobile menu logic, native certificate expansion and accessible image previews.
+- Optimized the original portrait for web use without changing its content.
+- Excluded the default Laravel welcome view and logo, runtime caches, database copy, private .env, vendor dependencies and Git history from the delivered source archive. Reinstall vendor dependencies using Composer; the original ZIP remains unchanged.
+
+## Verification and limitations
+
+JavaScript syntax, structural/local-asset checks, and simulated DOM-state unit tests were run. These tests are not live browser tests. All nine certificate images were verified byte-for-byte against the uploaded originals. A live Chromium browser could not be started in the execution environment, and the browser preview could not connect to the local server. PHP/Composer were unavailable and the installer endpoint was inaccessible, so Laravel Boost setup and PHP runtime tests could not be completed. Review the site on desktop/mobile before replacing the live deployment. External repository accessibility and Google Fonts loading have not been verified.

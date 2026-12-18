@@ -1,201 +1,151 @@
+/* All portfolio interactions are initialized once by the deferred script. */
+"use strict";
 
-/* =========================================
-   VERDANT — PORTFOLIO INTERACTIONS
-========================================= */
+document.documentElement.classList.add("js");
 
-document.addEventListener("DOMContentLoaded", () => {
-    const menuToggle = document.querySelector(".menu-toggle");
-    const navigation = document.querySelector(".navigation");
-    const navLinks = document.querySelectorAll(".nav-link, .nav-contact");
-    const sections = document.querySelectorAll("main section[id]");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const mobileViewport = window.matchMedia("(max-width: 970px)");
+const scrollBehavior = () => prefersReducedMotion.matches ? "auto" : "smooth";
 
-    /* MOBILE NAVIGATION */
+// Navigation
+const menuToggle = document.querySelector(".menu-toggle");
+const navigation = document.getElementById("main-navigation");
+const navLinks = Array.from(navigation.querySelectorAll('a[href^="#"]'));
+const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
 
-    if (menuToggle && navigation) {
-        menuToggle.addEventListener("click", () => {
-            const isOpen = navigation.classList.toggle("is-open");
+function setMenu(open) {
+  navigation.classList.toggle("is-open", open);
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+}
 
-            menuToggle.setAttribute("aria-expanded", String(isOpen));
-            menuToggle.setAttribute(
-                "aria-label",
-                isOpen ? "Close navigation" : "Open navigation"
-            );
-        });
+function syncMenu() {
+  menuToggle.hidden = !mobileViewport.matches;
+  setMenu(false);
+}
 
-        navLinks.forEach((link) => {
-            link.addEventListener("click", () => {
-                navigation.classList.remove("is-open");
-                menuToggle.setAttribute("aria-expanded", "false");
-                menuToggle.setAttribute("aria-label", "Open navigation");
-            });
-        });
-
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                navigation.classList.remove("is-open");
-                menuToggle.setAttribute("aria-expanded", "false");
-                menuToggle.setAttribute("aria-label", "Open navigation");
-            }
-        });
-
-        window.addEventListener("resize", () => {
-            if (window.innerWidth > 800) {
-                navigation.classList.remove("is-open");
-                menuToggle.setAttribute("aria-expanded", "false");
-                menuToggle.setAttribute("aria-label", "Open navigation");
-            }
-        });
-    }
-
-    /* ACTIVE NAVIGATION */
-
-    if ("IntersectionObserver" in window) {
-        const sectionObserver = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (!entry.isIntersecting) return;
-
-                    const sectionId = entry.target.id;
-
-                    document.querySelectorAll(".nav-link").forEach((link) => {
-                        const isActive =
-                            link.getAttribute("href") === `#${sectionId}`;
-
-                        link.classList.toggle("active", isActive);
-
-                        if (isActive) {
-                            link.setAttribute("aria-current", "location");
-                        } else {
-                            link.removeAttribute("aria-current");
-                        }
-                    });
-                });
-            },
-            {
-                rootMargin: "-30% 0px -55% 0px",
-                threshold: 0
-            }
-        );
-
-        sections.forEach((section) => sectionObserver.observe(section));
-    }
-
-    /* SAFE SCROLL REVEAL */
-
-    const revealElements = document.querySelectorAll(
-        ".content-section > *"
-    );
-
-    const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    // Keep all content visible by default.
-    revealElements.forEach((element) => {
-        element.classList.remove("reveal-ready");
-        element.classList.add("is-visible");
-    });
-
-    // Add animation only when supported and motion is allowed.
-    if ("IntersectionObserver" in window && !prefersReducedMotion) {
-        revealElements.forEach((element) => {
-            element.classList.remove("is-visible");
-            element.classList.add("reveal-ready");
-        });
-
-        const revealObserver = new IntersectionObserver(
-            (entries, observer) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("is-visible");
-                        entry.target.classList.remove("reveal-ready");
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            {
-                threshold: 0,
-                rootMargin: "0px 0px 50px 0px"
-            }
-        );
-
-        revealElements.forEach((element) => {
-            revealObserver.observe(element);
-        });
-    }
+menuToggle.addEventListener("click", () => {
+  setMenu(menuToggle.getAttribute("aria-expanded") !== "true");
 });
+navLinks.forEach(link => link.addEventListener("click", () => setMenu(false)));
+document.addEventListener("click", event => {
+  if (!navigation.contains(event.target) && !menuToggle.contains(event.target)) {
+    setMenu(false);
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+    setMenu(false);
+    menuToggle.focus();
+  }
+});
+mobileViewport.addEventListener("change", syncMenu);
+syncMenu();
 
-/* =========================================
-   VERDANT — SKILLS CARD NAVIGATION
-========================================= */
+let scheduled = false;
+function updateActiveNavigation() {
+  scheduled = false;
+  const offset = document.querySelector(".site-header").offsetHeight + 50;
+  let active = sections[0];
+  for (const section of sections) {
+    if (section.getBoundingClientRect().top <= offset) active = section;
+  }
+  if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) {
+    active = sections.at(-1);
+  }
+  navLinks.forEach(link => {
+    if (link.hash === `#${active.id}`) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+function scheduleNavigationUpdate() {
+  if (!scheduled) {
+    scheduled = true;
+    requestAnimationFrame(updateActiveNavigation);
+  }
+}
+window.addEventListener("scroll", scheduleNavigationUpdate, { passive: true });
+window.addEventListener("resize", scheduleNavigationUpdate);
+updateActiveNavigation();
 
-(() => {
-    const skillsSection = document.querySelector("#skills");
+// Skill categories. Without JavaScript the detail panels remain readable.
+const overview = document.getElementById("skillsOverview");
+const skillCards = Array.from(overview.querySelectorAll("[data-skill-view]"));
+const skillPanels = Array.from(document.querySelectorAll(".skill-panel"));
+let activeCard = null;
 
-    if (!skillsSection) return;
+function returnToSkills() {
+  skillPanels.forEach(panel => panel.hidden = true);
+  skillCards.forEach(card => card.setAttribute("aria-expanded", "false"));
+  overview.hidden = false;
+  if (activeCard) {
+    activeCard.focus({ preventScroll: true });
+    overview.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    activeCard = null;
+  }
+  scheduleNavigationUpdate();
+}
+function showSkill(card) {
+  const panel = document.getElementById(card.getAttribute("aria-controls"));
+  if (!panel) return;
+  activeCard = card;
+  skillCards.forEach(item => item.setAttribute("aria-expanded", String(item === card)));
+  overview.hidden = true;
+  skillPanels.forEach(item => item.hidden = item !== panel);
+  panel.querySelector("h3").focus({ preventScroll: true });
+  panel.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  scheduleNavigationUpdate();
+}
+skillPanels.forEach(panel => {
+  panel.hidden = true;
+  const back = panel.querySelector(".skills-back-button");
+  back.hidden = false;
+  back.addEventListener("click", returnToSkills);
+});
+skillCards.forEach(card => card.addEventListener("click", () => showSkill(card)));
+overview.hidden = false;
 
-    const overview = skillsSection.querySelector("#skillsOverview");
-    const cards = skillsSection.querySelectorAll("[data-skill-view]");
-    const details = skillsSection.querySelectorAll(".skills-detail");
-    const backButtons = skillsSection.querySelectorAll(".skills-back-button");
+// Certificate links are usable even if the dialog API is unavailable.
+const preview = document.getElementById("certificatePreview");
+const previewImage = document.getElementById("certificatePreviewImage");
+const previewTitle = document.getElementById("certificateModalTitle");
+const original = document.getElementById("certificateOriginal");
+const previewError = preview.querySelector(".preview-error");
+let certificateTrigger = null;
 
-    let activeCard = null;
-
-    function openSkillDetail(card) {
-        const viewName = card.dataset.skillView;
-        const selectedDetail = skillsSection.querySelector(
-            `#skillDetail-${viewName}`
-        );
-
-        if (!selectedDetail) return;
-
-        activeCard = card;
-
-        overview.hidden = true;
-
-        details.forEach((detail) => {
-            detail.hidden = detail !== selectedDetail;
-        });
-
-        selectedDetail.scrollTop = 0;
-
-        const heading = selectedDetail.querySelector("h3");
-
-        if (heading) {
-            heading.setAttribute("tabindex", "-1");
-            heading.focus({ preventScroll: true });
-        }
-
-        selectedDetail.scrollIntoView({
-            behavior: window.matchMedia(
-                "(prefers-reduced-motion: reduce)"
-            ).matches ? "auto" : "smooth",
-            block: "start"
-        });
-    }
-
-    function returnToOverview() {
-        details.forEach((detail) => {
-            detail.hidden = true;
-        });
-
-        overview.hidden = false;
-
-        if (activeCard) {
-            activeCard.focus({ preventScroll: true });
-        }
-
-        activeCard = null;
-    }
-
-    cards.forEach((card) => {
-        card.addEventListener("click", () => {
-            openSkillDetail(card);
-        });
+if (typeof preview.showModal === "function") {
+  document.querySelectorAll("[data-certificate-title]").forEach(link => {
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      certificateTrigger = link;
+      const title = link.dataset.certificateTitle;
+      previewTitle.textContent = title;
+      previewImage.alt = title;
+      previewError.hidden = true;
+      previewImage.hidden = false;
+      original.href = link.href;
+      previewImage.src = link.href;
+      preview.showModal();
     });
-
-    backButtons.forEach((button) => {
-        button.addEventListener("click", returnToOverview);
-    });
-})();
-
+  });
+  previewImage.addEventListener("error", () => {
+    if (!preview.open) return;
+    previewImage.hidden = true;
+    previewError.hidden = false;
+  });
+  preview.querySelector(".modal-close").addEventListener("click", () => preview.close());
+  preview.addEventListener("click", event => {
+    if (event.target === preview) {
+      const rect = preview.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) preview.close();
+    }
+  });
+  preview.addEventListener("close", () => {
+    previewImage.removeAttribute("src");
+    certificateTrigger?.focus({ preventScroll: true });
+    certificateTrigger = null;
+  });
+}
+document.getElementById("copyright-year").textContent = new Date().getFullYear();
